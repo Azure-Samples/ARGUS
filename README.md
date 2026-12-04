@@ -633,7 +633,7 @@ ARGUS/
 ### 🧪 Local Development Setup
 
 ```bash
-# Setup development environment
+# Setup development environment (Python 3.11, matching the container)
 cd src/containerapp
 python -m venv venv
 source venv/bin/activate  # or `venv\Scripts\activate` on Windows
@@ -650,15 +650,33 @@ uvicorn main:app --reload --host 0.0.0.0 --port 8000
 open http://localhost:8000/docs
 ```
 
+### GitHub Actions
+
+Pull requests to `main` run Bicep validation, Python lint and tests, a Next.js
+production build, and a backend Docker build without cloud credentials. Ruff
+blocks syntax and undefined-name errors and reports the broader lint backlog
+separately.
+
+Pushes to `main` run the same CI. Azure releases are off unless explicitly
+enabled in **Settings > Secrets and variables > Actions > Variables**:
+
+- `ARGUS_AZURE_DEPLOY_ENABLED=true` enables the automatic `azd` staging and
+  production pipeline and the manual Azure deployment workflow. Set it only
+  after verifying the Azure subscription and GitHub federated credentials.
+- `ARGUS_LEGACY_ACR_PUSH_ENABLED=true` enables the separate push to
+  `argus.azurecr.io` on `main`. Enable it only if the legacy image is still
+  needed and `DOCKER_PASSWORD` authenticates to that registry. The `azd`
+  deployment uses its own registry and does not require this flag.
+
 ### 🔧 Key Technologies & Libraries
 
 | Category | Technologies |
 |----------|-------------|
 | **🚀 API Framework** | FastAPI, Uvicorn, Pydantic |
-| **🧠 AI/ML** | LangChain, OpenAI SDK, Azure AI SDK |
+| **🧠 AI/ML** | OpenAI SDK, Azure AI SDK |
 | **☁️ Azure Services** | Azure SDK (Blob, Cosmos, Document Intelligence, Key Vault) |
 | **📱 Frontend** | Next.js 15, React, Tailwind CSS, shadcn/ui |
-| **📄 Document Processing** | PyMuPDF, Pillow, PyPDF2 |
+| **📄 Document Processing** | PyMuPDF, Pillow, pypdf |
 | **📊 Data & Analytics** | Pandas, NumPy, Matplotlib |
 | **🔒 Security** | Azure Identity, managed identities, Private Endpoints |
 
@@ -902,7 +920,6 @@ Contributors will be recognized in:
 - **📖 Azure Document Intelligence**: [Official Documentation](https://docs.microsoft.com/azure/applied-ai-services/form-recognizer/)
 - **🤖 Azure OpenAI**: [Service Documentation](https://docs.microsoft.com/azure/cognitive-services/openai/)
 - **⚡ FastAPI**: [Framework Documentation](https://fastapi.tiangolo.com/)
-- **🐍 LangChain**: [Integration Guides](https://python.langchain.com/)
 
 ---
 
