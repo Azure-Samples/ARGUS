@@ -3,6 +3,10 @@
 out/
 build/
 
+# Generated TypeScript files
+next-env.d.ts
+*.tsbuildinfo
+
 # Dependencies
 node_modules/
 *.pnp

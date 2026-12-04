@@ -3,11 +3,14 @@
   "version": "2.0.0",
   "description": "ARGUS Document Intelligence Platform - Next.js Frontend",
   "private": true,
+  "engines": {
+    "node": "26.x"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint ."
   },
   "dependencies": {
     "@radix-ui/react-accordion": "^1.2.2",
@@ -32,10 +35,10 @@
     "date-fns": "^3.6.0",
     "framer-motion": "^11.15.0",
     "lucide-react": "^0.468.0",
-    "next": "15.5.21",
+    "next": "16.5.0",
     "next-themes": "^0.4.4",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "react-markdown": "^10.1.0",
     "recharts": "^2.14.1",
     "remark-gfm": "^4.0.1",
@@ -44,13 +47,15 @@
     "tailwindcss-animate": "^1.0.7"
   },
   "devDependencies": {
-    "@types/node": "^22.10.2",
-    "@types/react": "^19.0.1",
-    "@types/react-dom": "^19.0.2",
+    "@next/eslint-plugin-next": "16.5.0",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@typescript-eslint/parser": "^8.74.0",
     "autoprefixer": "^10.4.20",
-    "eslint": "^9.17.0",
-    "eslint-config-next": "15.1.0",
-    "postcss": "^8.4.49",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "postcss": "^8.5.23",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.7.2"
   }
