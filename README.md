@@ -657,9 +657,16 @@ production build, and a backend Docker build without cloud credentials. Ruff
 blocks syntax and undefined-name errors and reports the broader lint backlog
 separately.
 
-Pushes to `main` also publish the backend image to Azure Container Registry
-(`DOCKER_PASSWORD` must authenticate to the registry) and run the existing
-`azd` staging and production pipeline using the configured Azure credentials.
+Pushes to `main` run the same CI. Azure releases are off unless explicitly
+enabled in **Settings > Secrets and variables > Actions > Variables**:
+
+- `ARGUS_AZURE_DEPLOY_ENABLED=true` enables the automatic `azd` staging and
+  production pipeline and the manual Azure deployment workflow. Set it only
+  after verifying the Azure subscription and GitHub federated credentials.
+- `ARGUS_LEGACY_ACR_PUSH_ENABLED=true` enables the separate push to
+  `argus.azurecr.io` on `main`. Enable it only if the legacy image is still
+  needed and `DOCKER_PASSWORD` authenticates to that registry. The `azd`
+  deployment uses its own registry and does not require this flag.
 
 ### 🔧 Key Technologies & Libraries
 

@@ -14,6 +14,7 @@ permissions:
 
 jobs:
   build:
+    if: vars.ARGUS_AZURE_DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     # azd build-in variables.
     # This variables are always set by `azd pipeline config`
