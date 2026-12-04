@@ -57,14 +57,15 @@ jobs:
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: '20'
+          node-version-file: frontend-next/.nvmrc
 
-      - name: Build and type-check frontend
+      - name: Lint, build, and type-check frontend
         working-directory: frontend-next
         env:
           NEXT_TELEMETRY_DISABLED: '1'
         run: |
           npm ci
+          npm run lint
           npm run build
 
   # ─── Stage 3: Build ───

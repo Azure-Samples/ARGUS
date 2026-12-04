@@ -650,12 +650,22 @@ uvicorn main:app --reload --host 0.0.0.0 --port 8000
 open http://localhost:8000/docs
 ```
 
+For the Next.js frontend, use Node.js 26 LTS, the same version used in CI and
+Docker:
+
+```bash
+cd frontend-next
+nvm install
+npm ci
+npm run dev
+```
+
 ### GitHub Actions
 
-Pull requests to `main` run Bicep validation, Python lint and tests, a Next.js
-production build, and a backend Docker build without cloud credentials. Ruff
-blocks syntax and undefined-name errors and reports the broader lint backlog
-separately.
+Pull requests to `main` run Bicep validation, Python lint and tests, frontend
+lint and a Next.js production build, and a backend Docker build without cloud
+credentials. Ruff blocks syntax and undefined-name errors and reports the
+broader lint backlog separately.
 
 Pushes to `main` run the same CI. Azure releases are off unless explicitly
 enabled in **Settings > Secrets and variables > Actions > Variables**:
@@ -675,7 +685,7 @@ enabled in **Settings > Secrets and variables > Actions > Variables**:
 | **🚀 API Framework** | FastAPI, Uvicorn, Pydantic |
 | **🧠 AI/ML** | OpenAI SDK, Azure AI SDK |
 | **☁️ Azure Services** | Azure SDK (Blob, Cosmos, Document Intelligence, Key Vault) |
-| **📱 Frontend** | Next.js 15, React, Tailwind CSS, shadcn/ui |
+| **📱 Frontend** | Next.js 16, React, Tailwind CSS, shadcn/ui |
 | **📄 Document Processing** | PyMuPDF, Pillow, pypdf |
 | **📊 Data & Analytics** | Pandas, NumPy, Matplotlib |
 | **🔒 Security** | Azure Identity, managed identities, Private Endpoints |
