@@ -650,6 +650,17 @@ uvicorn main:app --reload --host 0.0.0.0 --port 8000
 open http://localhost:8000/docs
 ```
 
+### GitHub Actions
+
+Pull requests to `main` run Bicep validation, Python lint and tests, a Next.js
+production build, and a backend Docker build without cloud credentials. Ruff
+blocks syntax and undefined-name errors and reports the broader lint backlog
+separately.
+
+Pushes to `main` also publish the backend image to Azure Container Registry
+(`DOCKER_PASSWORD` must authenticate to the registry) and run the existing
+`azd` staging and production pipeline using the configured Azure credentials.
+
 ### 🔧 Key Technologies & Libraries
 
 | Category | Technologies |
