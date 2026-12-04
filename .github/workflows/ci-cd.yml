@@ -53,7 +53,7 @@ jobs:
         run: pip install -r src/containerapp/requirements.txt pytest thefuzz
 
       - name: Run Python tests
-        run: pytest src/ --tb=short -q
+        run: python -m pytest src/ --tb=short -q
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
@@ -140,7 +140,7 @@ jobs:
         run: |
           if [[ -d tests/integration ]]; then
             pip install httpx pytest
-            pytest tests/integration/ --tb=short -q
+            python -m pytest tests/integration/ --tb=short -q
           else
             echo "::warning::No integration test suite is configured."
           fi
