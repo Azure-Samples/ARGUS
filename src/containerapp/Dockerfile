@@ -1,5 +1,5 @@
 # Multi-stage build for production Container App
-FROM python:3.11-slim AS builder
+FROM python:3.11-alpine3.24 AS builder
 
 # Set environment variables
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -7,27 +7,19 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
 
-# Install system dependencies
-RUN apt-get update && apt-get install -y \
-    gcc \
-    g++ \
-    libc6-dev \
-    libffi-dev \
-    && rm -rf /var/lib/apt/lists/*
-
 # Create and activate virtual environment
 RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 
 # Copy requirements and install Python dependencies
 COPY requirements.txt .
-RUN python -m pip install --no-cache-dir -r requirements.txt \
+RUN python -m pip install --only-binary=:all: -r requirements.txt \
     && python -m pip uninstall --yes setuptools wheel \
     && python -m pip check \
     && python -m pip uninstall --yes pip
 
 # Production stage
-FROM python:3.11-slim
+FROM python:3.11-alpine3.24
 
 # Set environment variables
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -35,16 +27,15 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PATH="/opt/venv/bin:$PATH"
 
 # Apply available OS fixes and keep packaging tools out of the runtime.
-RUN apt-get update \
-    && apt-get upgrade -y --no-install-recommends \
-    && rm -rf /var/lib/apt/lists \
+RUN apk upgrade --no-cache \
+    && apk add --no-cache libstdc++ \
     && /usr/local/bin/python -m pip uninstall --yes setuptools wheel pip
 
 # Copy virtual environment from builder stage
 COPY --from=builder /opt/venv /opt/venv
 
 # Create non-root user
-RUN groupadd -r appuser && useradd -r -g appuser appuser
+RUN addgroup -S appuser && adduser -S -G appuser appuser
 
 # Set working directory
 WORKDIR /app

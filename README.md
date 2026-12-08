@@ -662,6 +662,8 @@ npm run dev
 
 Production containers omit Python packaging tools and npm. Rebuild the
 images instead of installing packages inside a running container.
+The backend runs Python 3.11 on Alpine and installs dependencies from
+musl-compatible wheels.
 
 ### GitHub Actions
 
