@@ -14,8 +14,12 @@ permissions:
 
 jobs:
   build:
-    if: vars.ARGUS_AZURE_DEPLOY_ENABLED == 'true'
+    if: vars.ARGUS_AZURE_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    # Provisioning needs broader rights than the release job. Protect this
+    # environment with a main-only branch policy and required reviewers, and
+    # bind its federated credential to the environment.
+    environment: infrastructure
     # azd build-in variables.
     # This variables are always set by `azd pipeline config`
     # You can set them as global env (apply to all steps) or you can add them to individual steps' environment

@@ -662,21 +662,63 @@ npm run dev
 
 ### GitHub Actions
 
-Pull requests to `main` run Bicep validation, Python lint and tests, frontend
-lint and a Next.js production build, and a backend Docker build without cloud
-credentials. Ruff blocks syntax and undefined-name errors and reports the
-broader lint backlog separately.
+Pull requests and pushes to `main` run Bicep validation, Python lint and
+tests, frontend lint and a Next.js production build, and Docker builds of both
+images. These jobs have no cloud credentials and never push images. Ruff
+blocks syntax and undefined-name errors and reports the broader lint backlog
+separately.
 
-Pushes to `main` run the same CI. Azure releases are off unless explicitly
-enabled in **Settings > Secrets and variables > Actions > Variables**:
+Releases run only for pushes to `main`, after CI passes, in the protected
+`production` environment. The release job signs in to Azure with OpenID
+Connect, so GitHub stores no registry password or client secret. It builds
+both images once with ACR Tasks in the registry that `azd` created, deploys
+them to the existing Container Apps by digest, and checks their health
+endpoints. If a new revision fails to start, the previous revision keeps
+serving traffic. A failed health check fails the release but doesn't roll it
+back. The apps keep pulling images with their managed identity.
 
-- `ARGUS_AZURE_DEPLOY_ENABLED=true` enables the automatic `azd` staging and
-  production pipeline and the manual Azure deployment workflow. Set it only
-  after verifying the Azure subscription and GitHub federated credentials.
-- `ARGUS_LEGACY_ACR_PUSH_ENABLED=true` enables the separate push to
-  `argus.azurecr.io` on `main`. Enable it only if the legacy image is still
-  needed and `DOCKER_PASSWORD` authenticates to that registry. The `azd`
-  deployment uses its own registry and does not require this flag.
+To enable releases, a repository admin and an Azure owner of the resource
+group complete these steps once:
+
+1. In **Settings > Environments**, create `production`. Under **Deployment
+   branches and tags**, allow only `main`, and add required reviewers. Do this
+   first: any workflow that runs in an unprotected environment can obtain the
+   environment's Azure credential.
+2. Deploy the [release identity](infra/github-release-identity.bicep) to the
+   `azd` resource group. Set `githubOidcSubject` to the subject GitHub issues
+   for the environment. Check the repository's template with
+   `gh api repos/OWNER/REPO/actions/oidc/customization/sub`. With the default
+   template, the subject is `repo:OWNER/REPO:environment:production`. If the
+   template includes `repository_owner_id`, `repository_id`, and `context`, it
+   is `repository_owner_id:OWNER_ID:repository_id:REPOSITORY_ID:environment:production`.
+
+   ```bash
+   az deployment group create --resource-group <resource-group> \
+     --template-file infra/github-release-identity.bicep \
+     --parameters registryName=<registry> backendAppName=<backend-app> \
+       frontendAppName=<frontend-app> githubOidcSubject='<subject>'
+   ```
+
+   The identity can run ACR Tasks builds and update the two apps. It can't
+   push images directly, change registry settings, or manage other resources.
+3. Add these variables to the `production` environment: `AZURE_CLIENT_ID`,
+   `AZURE_TENANT_ID`, and `AZURE_SUBSCRIPTION_ID` from the deployment outputs,
+   and `AZURE_RESOURCE_GROUP`, `AZURE_CONTAINER_REGISTRY_NAME`,
+   `BACKEND_CONTAINER_APP_NAME`, and `FRONTEND_CONTAINER_APP_NAME`.
+   `azd env get-values` lists the resource names. If the registry's public
+   access is disabled, also set `ACR_AGENT_POOL` to an ACR Tasks agent pool in
+   the registry's virtual network. The release scales the pool to one agent
+   for the builds and back to zero afterward.
+4. Set the repository variable `ARGUS_AZURE_DEPLOY_ENABLED=true`.
+
+Protect `main` with a ruleset that requires pull request reviews so that
+releases ship only reviewed code.
+
+The manual `azure-dev.yml` workflow runs `azd provision` and `azd deploy` in
+the `infrastructure` environment, also gated by `ARGUS_AZURE_DEPLOY_ENABLED`.
+Protect that environment the same way and bind its own identity to it.
+Because `azd deploy` builds images on the runner and pushes them, this
+workflow needs a registry that accepts pushes from GitHub-hosted runners.
 
 ### 🔧 Key Technologies & Libraries
 
