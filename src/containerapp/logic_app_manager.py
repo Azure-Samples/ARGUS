@@ -15,7 +15,7 @@ class LogicAppManager:
     """Manages Logic App concurrency settings via Azure Management API"""
     
     def __init__(self):
-        self.credential = DefaultAzureCredential()
+        self.credential = DefaultAzureCredential(require_envvar=True)
         self.subscription_id = os.getenv('AZURE_SUBSCRIPTION_ID')
         self.resource_group_name = os.getenv('AZURE_RESOURCE_GROUP_NAME')
         self.logic_app_name = os.getenv('LOGIC_APP_NAME')

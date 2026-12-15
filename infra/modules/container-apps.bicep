@@ -124,6 +124,7 @@ resource containerApp 'Microsoft.App/containerApps@2024-03-01' = {
             { name: 'AZURE_OPENAI_MODEL_DEPLOYMENT_NAME', value: azureOpenaiModelDeploymentName }
             { name: 'APPLICATIONINSIGHTS_CONNECTION_STRING', value: applicationInsightsConnectionString }
             { name: 'AZURE_CLIENT_ID', value: userManagedIdentityClientId }
+            { name: 'AZURE_TOKEN_CREDENTIALS', value: 'ManagedIdentityCredential' }
             { name: 'AZURE_SUBSCRIPTION_ID', value: subscription().subscriptionId }
             { name: 'AZURE_RESOURCE_GROUP_NAME', value: resourceGroup().name }
             { name: 'LOGIC_APP_NAME', value: 'logic-argus-v2-${resourceToken}' }

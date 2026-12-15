@@ -16,7 +16,7 @@ from ai_ocr.process import connect_to_cosmos
 logger = logging.getLogger(__name__)
 
 # Azure credentials
-credential = DefaultAzureCredential()
+credential = DefaultAzureCredential(require_envvar=True)
 
 # Global variables for Azure clients
 blob_service_client = None

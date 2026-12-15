@@ -817,7 +817,7 @@ Remove a document from local storage.
 For production document access:
 1. **Chat Interface**: Use `/api/chat` to interact with processed documents
 2. **Direct Database Access**: Query Cosmos DB directly for document retrieval
-3. **Frontend Integration**: The Streamlit frontend handles document listing and management
+3. **Frontend Integration**: The Next.js frontend handles document listing and management
 
 ## ⚠️ Missing Frontend Integration Endpoints
 
@@ -1406,7 +1406,7 @@ curl -X PUT "http://your-container-app.azurecontainerapps.io/api/openai-settings
 - **Project Repository**: [Azure-Samples/ARGUS](https://github.com/Azure-Samples/ARGUS)
 - **Architecture Overview**: See `docs/ArchitectureOverview.png`
 - **Setup Instructions**: See `README.md`
-- **Frontend Documentation**: See `frontend/` directory
+- **Frontend Documentation**: See `frontend-next/` directory
 - **Infrastructure**: See `infra/` directory for Bicep templates
 
 ---

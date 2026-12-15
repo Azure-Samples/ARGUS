@@ -1259,7 +1259,7 @@ async def get_concurrency_diagnostics():
             try:
                 diagnostics["azure_credentials_test"] = "Testing..."
                 # Simple credential test
-                credential_test = DefaultAzureCredential()
+                credential_test = DefaultAzureCredential(require_envvar=True)
                 # This will fail if credentials are not working, but won't actually call Azure
                 diagnostics["azure_credentials_available"] = True
             except Exception as e:
