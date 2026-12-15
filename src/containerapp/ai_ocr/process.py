@@ -163,7 +163,7 @@ def connect_to_cosmos():
     endpoint = os.environ['COSMOS_URL']
     database_name = os.environ['COSMOS_DB_NAME']
     container_name = os.environ['COSMOS_DOCUMENTS_CONTAINER_NAME']
-    client = CosmosClient(endpoint, DefaultAzureCredential())
+    client = CosmosClient(endpoint, DefaultAzureCredential(require_envvar=True))
     database = client.get_database_client(database_name)
     docs_container = database.get_container_client(container_name)
     conf_container = database.get_container_client(os.environ['COSMOS_CONFIG_CONTAINER_NAME'])

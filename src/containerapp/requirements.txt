@@ -1,9 +1,11 @@
 fastapi>=0.115.0
 uvicorn[standard]==0.31.1
 azure-storage-blob==12.19.0
-azure-identity==1.19.0
+azure-identity==1.27.1
 azure-cosmos==4.9.0
 azure-mgmt-logic==10.0.0
+# azure-mgmt-logic 10.0.0 imports six without declaring it.
+six>=1.16.0
 azure-mgmt-resource==23.1.1
 azure-ai-formrecognizer==3.3.3
 azure-ai-documentintelligence==1.0.0

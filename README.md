@@ -486,9 +486,7 @@ az containerapp update \
 
 ---
 
-The Streamlit frontend is **automatically deployed** with `azd up` and provides a user-friendly interface for document management.
-
-> **Note**: ARGUS ships with two frontends: a modern **Next.js** interface (default, deployed as `ca-frontend`) and a legacy **Streamlit** interface. The Next.js frontend is recommended for production use.
+The Next.js frontend is **automatically deployed** with `azd up` as `ca-frontend` and provides a user-friendly interface for document management.
 
 <div align="center">
 <img src="docs/ArchitectureOverview.png" alt="ARGUS Frontend Interface" width="800"/>
@@ -592,21 +590,6 @@ ARGUS/
 │   ├── 📦 package.json                  # Node.js dependencies
 │   └── ⚙️ next.config.js               # Next.js configuration
 │
-├── 📂 frontend/                         # 🖥️ Legacy Streamlit Interface
-│   ├── 📱 app.py                        # Main Streamlit application entry point
-│   ├── 🔄 backend_client.py             # API client for backend communication
-│   ├── 📤 process_files.py              # File upload & processing interface
-│   ├── 🔍 explore_data.py               # Document browsing & analysis UI
-│   ├── 💬 document_chat.py              # Interactive document Q&A interface
-│   ├── 📋 instructions.py               # Help & documentation tab
-│   ├── ⚙️ settings.py                   # Configuration management UI
-│   ├── 🎛️ concurrency_management.py    # Performance tuning interface
-│   ├── 📊 concurrency_settings.py      # Concurrency configuration utilities
-│   ├── 🐳 Dockerfile                    # Frontend container definition
-│   ├── 📦 requirements.txt              # Python dependencies for frontend
-│   └── 📂 static/                       # Static assets (logos, images)
-│       └── 🖼️ logo.png                  # ARGUS brand logo
-│
 ├── 📂 demo/                             # 📋 Sample Datasets & Examples
 │   ├── 📂 default-dataset/              # General business documents dataset
 │   │   ├── 📄 system_prompt.txt         # AI extraction instructions
@@ -641,10 +624,11 @@ pip install -r requirements.txt
 
 # Configure local environment
 cp ../../.env.template .env
-# Edit .env with your development credentials
+# Edit .env with your development settings. Keep AZURE_TOKEN_CREDENTIALS=dev
+# so the backend uses your az login or azd auth login session.
 
 # Run with hot reload
-uvicorn main:app --reload --host 0.0.0.0 --port 8000
+uvicorn main:app --reload --env-file .env --host 0.0.0.0 --port 8000
 
 # Access API documentation
 open http://localhost:8000/docs
@@ -701,24 +685,23 @@ group complete these steps once:
 
    The identity can run ACR Tasks builds and update the two apps. It can't
    push images directly, change registry settings, or manage other resources.
-3. Add these variables to the `production` environment: `AZURE_CLIENT_ID`,
-   `AZURE_TENANT_ID`, and `AZURE_SUBSCRIPTION_ID` from the deployment outputs,
-   and `AZURE_RESOURCE_GROUP`, `AZURE_CONTAINER_REGISTRY_NAME`,
-   `BACKEND_CONTAINER_APP_NAME`, and `FRONTEND_CONTAINER_APP_NAME`.
-   `azd env get-values` lists the resource names. If the registry's public
-   access is disabled, also set `ACR_AGENT_POOL` to an ACR Tasks agent pool in
-   the registry's virtual network. The release scales the pool to one agent
-   for the builds and back to zero afterward.
+3. Add `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, and `AZURE_SUBSCRIPTION_ID` from
+   the deployment outputs as **secrets** of the `production` environment.
+   Workflow logs of a public repository are public, and secrets stay masked
+   in them. Add `AZURE_RESOURCE_GROUP`, `AZURE_CONTAINER_REGISTRY_NAME`,
+   `BACKEND_CONTAINER_APP_NAME`, and `FRONTEND_CONTAINER_APP_NAME` as
+   environment variables. `azd env get-values` lists the resource names. If
+   the registry's public access is disabled, also set `ACR_AGENT_POOL` to an
+   ACR Tasks agent pool in the registry's virtual network. The release scales
+   the pool to one agent for the builds and back to zero afterward.
 4. Set the repository variable `ARGUS_AZURE_DEPLOY_ENABLED=true`.
 
 Protect `main` with a ruleset that requires pull request reviews so that
 releases ship only reviewed code.
 
-The manual `azure-dev.yml` workflow runs `azd provision` and `azd deploy` in
-the `infrastructure` environment, also gated by `ARGUS_AZURE_DEPLOY_ENABLED`.
-Protect that environment the same way and bind its own identity to it.
-Because `azd deploy` builds images on the runner and pushes them, this
-workflow needs a registry that accepts pushes from GitHub-hosted runners.
+GitHub Actions doesn't provision infrastructure, so no workflow holds rights
+to create resources or assign roles. Provision and update infrastructure from
+an administrator's workstation with `azd provision`.
 
 ### 🔧 Key Technologies & Libraries
 

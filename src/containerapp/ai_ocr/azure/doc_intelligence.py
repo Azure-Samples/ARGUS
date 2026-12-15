@@ -11,7 +11,7 @@ def get_document_intelligence_client(cosmos_config_container=None):
     config = get_config(cosmos_config_container)
     return DocumentIntelligenceClient(
         endpoint=config["doc_intelligence_endpoint"],
-        credential=DefaultAzureCredential(),
+        credential=DefaultAzureCredential(require_envvar=True),
         headers={"solution":"ARGUS-1.0"}
     )
 

@@ -13,7 +13,7 @@ def get_azure_openai_token_provider():
     """Get a cached token provider for Azure OpenAI using DefaultAzureCredential."""
     global _token_provider
     if _token_provider is None:
-        credential = DefaultAzureCredential()
+        credential = DefaultAzureCredential(require_envvar=True)
         _token_provider = get_bearer_token_provider(
             credential, "https://cognitiveservices.azure.com/.default"
         )
